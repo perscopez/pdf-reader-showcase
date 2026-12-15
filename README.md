@@ -169,6 +169,9 @@ docker compose --profile bundled-proxy up -d        # plus the example Nginx pro
 Edit `nginx.conf` (domain and certificate paths are placeholders) before using
 the bundled proxy. Set `PUBLIC_APP_URL` in `.env.local` to your public HTTPS URL
 before enabling the proxy, so verification links point to your domain.
+Before starting the proxy, grant its container user access to the certificate
+directories and group-read access to the private key. Do not make the key
+world-readable.
 
 ## Status
 

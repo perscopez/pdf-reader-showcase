@@ -45,7 +45,7 @@
 - Production runs as a non-root Docker container (`Dockerfile`, `docker-compose.yml`) behind an Nginx reverse proxy (`nginx.conf` is an example with placeholder domain and certificate paths).
 - `data/` (SQLite database) and `public/uploads/` (book files, covers, avatars, audio notes) are persistent volumes and must be preserved across deploys.
 - Uploaded files are never served by Next's static file handler: `/uploads/*` is rewritten to an authenticated route handler that checks ownership before streaming.
-- Backups: `scripts/safe-backup.js` creates encrypted tar archives locally and optionally uploads them to S3-compatible storage (`scripts/backup-s3.js`, `scripts/verify-backup-s3.js`).
+- Backups: `scripts/safe-backup.js` creates an unencrypted local `.tar.gz` archive and can mirror it to the host. When S3 is configured, `scripts/backup-s3.js` encrypts a separate archive before upload (`scripts/verify-backup-s3.js` checks it).
 - Conversions (EPUB to PDF via Calibre, PDF compression via Ghostscript) run through `execFile` without a shell, with timeouts, and as `nobody` when the server runs as root.
 
 ## Verification

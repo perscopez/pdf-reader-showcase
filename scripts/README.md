@@ -24,7 +24,7 @@ unless you configure one explicitly through environment variables.
 
 | Script | Purpose |
 | --- | --- |
-| `safe-backup.js` | `npm run backup:safe` creates a locked, encrypted archive of `data/` and `public/uploads/`, prunes old archives and optionally uploads to S3. |
+| `safe-backup.js` | `npm run backup:safe` creates an unencrypted local `.tar.gz` archive of `data/` and `public/uploads/` (under a lock), can mirror it to the host and prunes old archives. When S3 is configured, `backup-s3.js` encrypts a separate archive before upload. |
 | `backup-s3.js` / `verify-backup-s3.js` | Upload to and verify archives in any S3-compatible bucket (`S3_*` env vars). |
 | `backup-lib.js` | Shared helpers used by the backup scripts. |
 | `backup-package.json` | Minimal dependency manifest installed into the Docker image for the backup scripts. |
