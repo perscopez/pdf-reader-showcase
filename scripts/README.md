@@ -1,7 +1,9 @@
 # Scripts
 
-Local maintenance, audit and backup helpers. None of them contact a remote server
-unless you configure one explicitly through environment variables.
+Local maintenance, audit and backup helpers. `npm run security:deps` contacts the
+npm registry. Set `HEALTHCHECK_URL` to your HTTPS health endpoint before running
+`npm run monitor:health`; otherwise it uses the example URL. S3 backups run only
+when the `S3_*` variables are set.
 
 ## Accounts
 
