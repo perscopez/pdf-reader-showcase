@@ -32,7 +32,7 @@ deployment details have been removed; the application code is otherwise intact.
   side-by-side compare view.
 - **Collaboration**: invite-only registration, reading groups with shared books
   and threaded annotation replies.
-- **End-to-end encryption (optional, per book)**: see [Security design](#security-design-optional-per-book-e2e-encryption).
+- **End-to-end encryption of book contents (optional, per book; title and author stay readable on the server)**: see [Security design](#security-design-optional-per-book-e2e-encryption).
 - **Offline-friendly**: PWA with service worker, device sync with checkpoints,
   local IndexedDB stores for decrypted derivatives.
 - **Operations**: health endpoint, unencrypted local backups, optional host copies
@@ -55,11 +55,12 @@ flowchart LR
   FEK -->|AES-GCM, random 12-byte IV| ENC[Encrypted file + metadata]
 ```
 
-- Each encrypted book gets its own random AES-256-GCM file key; the file and its
-  metadata are encrypted in the browser before upload.
-- The server stores only ciphertext and wrapped keys (`wrapped_fek`,
-  `wrapped_vault_key`, `recovery_wrapped_vault_key`). The unwrapped vault key
-  lives only in browser memory for the session (`components/VaultContext.tsx`).
+- The browser encrypts the book contents and a metadata copy with a per-book
+  AES-256-GCM key. The server stores the ciphertext and wrapped keys
+  (`wrapped_fek`, `wrapped_vault_key`, `recovery_wrapped_vault_key`), but still
+  receives the original filename and stores the title and author in plaintext.
+  The unwrapped vault key stays in browser memory for the session
+  (`components/VaultContext.tsx`).
 - Every key wrap uses its own random 12-byte AES-GCM IV (stored as
   `v2:<iv>:<wrapped>`); keys wrapped by earlier versions with a zero IV can still
   be unwrapped, and newly wrapped keys always use the new format.
