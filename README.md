@@ -90,7 +90,7 @@ browser ── proxy.ts (auth gate, rate limit, security headers)
               │
               ├── app/            pages (library, reader, notes, groups, admin…)
               ├── app/api/        69 route handlers; private routes check the session user
-              │     └── uploads/  only path that serves stored files (ownership check)
+              │     └── uploads/  authenticated route for stored files (book ownership check)
               └── lib/            domain logic: db + migrations, auth, crypto,
                                   text extraction/indexer, sync, quotas, backups
 SQLite (data/library.db)    files (public/uploads/, never served statically)
