@@ -117,13 +117,13 @@ More detail in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
 - **Upload hardening** (`app/api/upload/route.ts`): size limits, per-user upload
   lock against quota races, file signature sniffing, ZIP-bomb checks for EPUB,
   and shell-free conversion (`execFile`, timeouts, unprivileged user).
-- **Static audit** (`scripts/security-audit.js`): CI-style check that every
-  private route calls `getCurrentUser`, file routes check ownership and uploads
-  can only be reached through the guarded handler.
+- **Static audit** (`scripts/security-audit.js`): source check that non-public
+  route handlers contain a session lookup, selected file routes contain an
+  ownership check, and uploads are only rewritten to the guarded handler.
 
 ## Getting started
 
-Requirements: Node.js 20+, npm. For EPUB conversion and PDF compression you also
+Requirements: Node.js 22 (as in CI), npm. For EPUB conversion and PDF compression you also
 need `calibre`, `ghostscript` and `poppler-utils` on the PATH (the Docker image
 installs them).
 
