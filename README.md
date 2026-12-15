@@ -1,6 +1,8 @@
 # PDF Reader Showcase
 
-A self-hosted PDF/EPUB reader and personal library. Upload books, read them in a
+**A self-hosted PDF/EPUB reader and library where selected books are encrypted in the browser, so the server never sees their contents.**
+
+Upload books, read them in a
 focused reader with highlights, notes and bookmarks, search across the text of
 every book you own, and keep it all on your own server with SQLite as the only
 datastore. Optional client-side encryption keeps selected books unreadable to the
@@ -30,10 +32,7 @@ deployment details have been removed; the application code is otherwise intact.
   side-by-side compare view.
 - **Collaboration**: invite-only registration, reading groups with shared books
   and threaded annotation replies.
-- **End-to-end encryption (optional, per book)**: files are encrypted in the
-  browser with AES-GCM; the file key is wrapped by a vault key derived from the
-  user's password (PBKDF2), with a recovery code. The server refuses to store
-  plaintext derivatives (page text, previews, annotations) for encrypted books.
+- **End-to-end encryption (optional, per book)**: see [Security design](#security-design-optional-per-book-e2e-encryption).
 - **Offline-friendly**: PWA with service worker, device sync with checkpoints,
   local IndexedDB stores for decrypted derivatives.
 - **Operations**: health endpoint, encrypted backups to local disk and any
@@ -41,6 +40,32 @@ deployment details have been removed; the application code is otherwise intact.
 - **Native client prototypes** (`native/`): SwiftUI/PDFKit (macOS/iOS),
   Kotlin/Compose (Android) and Windows Forms clients against the same API.
 - UI in Turkish, English and German.
+
+## Security design: optional per-book E2E encryption
+
+Verified against `lib/crypto.ts`, `app/page.tsx`, `app/login/page.tsx`, `lib/encryptedBookPolicy.ts`:
+
+```mermaid
+flowchart LR
+  PW[Password] -->|PBKDF2-SHA256, 100k iterations, per-user salt| PK[Password key]
+  RC[24-word recovery code] -->|PBKDF2-SHA256| RK[Recovery key]
+  VK[Vault key: random AES-256, RAM only] -- wrapped by --> PK
+  VK -- wrapped by --> RK
+  FEK[Per-book file key: random AES-256] -- wrapped by --> VK
+  FEK -->|AES-GCM, random 12-byte IV| ENC[Encrypted file + metadata]
+```
+
+- Each encrypted book gets its own random AES-256-GCM file key; the file and its
+  metadata are encrypted in the browser before upload.
+- The server stores only ciphertext and wrapped keys (`wrapped_fek`,
+  `wrapped_vault_key`, `recovery_wrapped_vault_key`). The unwrapped vault key
+  lives only in browser memory for the session (`components/VaultContext.tsx`).
+- Losing the password is recoverable only with the recovery code.
+- For encrypted books the server refuses derived data (page text, previews,
+  annotations) and returns `409 ENCRYPTED_BOOK_LOCAL_ONLY`; AI, TTS and export
+  are disabled by one central policy, enforced by tests.
+- Scope: this protects book contents against the server/operator at rest. It is
+  a personal project and has not had an independent security audit.
 
 ## Tech stack
 
@@ -56,7 +81,7 @@ deployment details have been removed; the application code is otherwise intact.
 
 ## Architecture
 
-```
+```text
 browser ── proxy.ts (auth gate, rate limit, security headers)
               │
               ├── app/            pages (library, reader, notes, groups, admin…)
@@ -137,9 +162,10 @@ the bundled proxy.
 ## Status
 
 Feature-complete for personal and small-group use and was run on a single VPS.
-The native clients are prototypes. There is no hosted demo.
+The native clients are prototypes. There is no hosted demo and no screenshots
+in this snapshot; run it locally (see above) to try it.
 
-## How it was built
+## Built with AI coding tools — my role
 
 Developed with AI coding assistants (Claude Code and OpenAI Codex). I defined
 the product, made the architecture and security decisions, reviewed the
