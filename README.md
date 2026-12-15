@@ -154,6 +154,10 @@ npm run security:audit  # static route/auth audit
 
 ### Docker
 
+On Linux, make `./data` and `./public/uploads` writable by the container's `node`
+user (UID/GID 1000). If you use host backups, create the backup directory and
+grant the same access.
+
 ```bash
 docker compose up -d --build                        # app on 127.0.0.1:3000
 docker compose --profile bundled-proxy up -d        # plus the example Nginx proxy
