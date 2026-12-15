@@ -172,7 +172,7 @@ in this snapshot; run it locally (see above) to try it.
 
 Developed with AI coding tools (Claude Code and OpenAI Codex); they wrote most
 of the code. I defined the features and priorities, tested the app with my own
-books and scripts, reported bugs and checked the fixes.
+books and course materials, reported bugs and checked the fixes.
 
 ## License
 
