@@ -35,8 +35,8 @@ deployment details have been removed; the application code is otherwise intact.
 - **End-to-end encryption (optional, per book)**: see [Security design](#security-design-optional-per-book-e2e-encryption).
 - **Offline-friendly**: PWA with service worker, device sync with checkpoints,
   local IndexedDB stores for decrypted derivatives.
-- **Operations**: health endpoint, encrypted backups to local disk and any
-  S3-compatible bucket, admin panels for users, backups and bug reports.
+- **Operations**: health endpoint, unencrypted local backups, optional host copies
+  and optional encrypted backups to S3-compatible storage, admin panels for users, backups and bug reports.
 - **Native client prototypes** (`native/`): SwiftUI/PDFKit (macOS/iOS),
   Kotlin/Compose (Android) and Windows Forms clients against the same API.
 - UI in Turkish, English and German.

@@ -19,7 +19,7 @@ function securityHeaders(res: NextResponse) {
   res.headers.set('X-Content-Type-Options', 'nosniff')
   res.headers.set('X-Frame-Options', 'SAMEORIGIN')
   res.headers.set('Referrer-Policy', 'same-origin')
-  res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+  res.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()')
   res.headers.set('Cross-Origin-Resource-Policy', 'same-origin')
   return res
 }
