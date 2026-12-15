@@ -4,7 +4,7 @@
 
 Upload books, read them in a
 focused reader with highlights, notes and bookmarks, search across the text of
-every book you own, and keep it all on your own server with SQLite as the only
+your unencrypted books, and keep it all on your own server with SQLite as the only
 datastore. Optional client-side encryption keeps selected books unreadable to the
 server itself.
 
@@ -88,7 +88,7 @@ flowchart LR
 browser ── proxy.ts (auth gate, rate limit, security headers)
               │
               ├── app/            pages (library, reader, notes, groups, admin…)
-              ├── app/api/        69 route handlers, each checks the session user
+              ├── app/api/        69 route handlers; private routes check the session user
               │     └── uploads/  only path that serves stored files (ownership check)
               └── lib/            domain logic: db + migrations, auth, crypto,
                                   text extraction/indexer, sync, quotas, backups
