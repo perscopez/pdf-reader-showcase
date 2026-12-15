@@ -147,7 +147,7 @@ OCR, TTS, translation, email and S3 integrations are optional.
 ```bash
 npm run lint            # ESLint
 npm run typecheck       # tsc --noEmit
-npm test                # Vitest (47 files, 290 tests)
+npm test                # Vitest (47 files, 292 tests)
 npm run build           # production build (standalone)
 npm run security:audit  # static route/auth audit
 ```
@@ -170,10 +170,9 @@ in this snapshot; run it locally (see above) to try it.
 
 ## Built with AI coding tools — my role
 
-Developed with AI coding assistants (Claude Code and OpenAI Codex). I defined
-the product, made the architecture and security decisions, reviewed the
-changes and tested the app; the assistants wrote much of the implementation
-under that direction.
+Developed with AI coding tools (Claude Code and OpenAI Codex); they wrote most
+of the code. I defined the features and priorities, tested the app with my own
+books and scripts, reported bugs and checked the fixes.
 
 ## License
 
