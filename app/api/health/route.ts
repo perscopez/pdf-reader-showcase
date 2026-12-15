@@ -9,8 +9,10 @@ export async function GET() {
     const uploadsOk = existsSync(path.join(process.cwd(), 'public', 'uploads'))
     const dataOk = existsSync(path.join(process.cwd(), 'data'))
 
+    const ok = dbOk && uploadsOk && dataOk
+
     return NextResponse.json({
-      ok: dbOk && uploadsOk && dataOk,
+      ok,
       checks: {
         database: dbOk,
         uploads: uploadsOk,
@@ -18,7 +20,7 @@ export async function GET() {
       },
       uptimeSeconds: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
-    })
+    }, { status: ok ? 200 : 503 })
   } catch (err) {
     console.error('[health GET]', err)
     return NextResponse.json({
