@@ -60,6 +60,9 @@ flowchart LR
 - The server stores only ciphertext and wrapped keys (`wrapped_fek`,
   `wrapped_vault_key`, `recovery_wrapped_vault_key`). The unwrapped vault key
   lives only in browser memory for the session (`components/VaultContext.tsx`).
+- Every key wrap uses its own random 12-byte AES-GCM IV (stored as
+  `v2:<iv>:<wrapped>`); keys wrapped by earlier versions with a zero IV can still
+  be unwrapped, and newly wrapped keys always use the new format.
 - Losing the password is recoverable only with the recovery code.
 - For encrypted books the server refuses derived data (page text, previews,
   annotations) and returns `409 ENCRYPTED_BOOK_LOCAL_ONLY`; AI, TTS and export

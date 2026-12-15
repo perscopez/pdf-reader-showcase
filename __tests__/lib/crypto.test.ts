@@ -123,6 +123,27 @@ describe('crypto utilities', () => {
       const wrapped = await wrapKey(targetKey, vaultKey)
       await expect(unwrapKey(wrapped, wrongKey)).rejects.toThrow()
     })
+
+    it('should use a fresh random IV for every wrap', async () => {
+      const vaultKey = await generateVaultKey()
+      const targetKey = await generateVaultKey()
+      const w1 = await wrapKey(targetKey, vaultKey)
+      const w2 = await wrapKey(targetKey, vaultKey)
+      expect(w1).toMatch(/^v2:[0-9a-f]{24}:[0-9a-f]+$/)
+      expect(w1.split(':')[1]).not.toBe('0'.repeat(24))
+      expect(w1).not.toBe(w2)
+    })
+
+    it('should still unwrap legacy zero-IV values', async () => {
+      const vaultKey = await generateVaultKey()
+      const targetKey = await generateVaultKey()
+      const legacy = await crypto.subtle.wrapKey('raw', targetKey, vaultKey, {
+        name: 'AES-GCM',
+        iv: new Uint8Array(12),
+      })
+      const unwrapped = await unwrapKey(bufferToHex(legacy), vaultKey)
+      expect(await exportKeyToHex(unwrapped)).toBe(await exportKeyToHex(targetKey))
+    })
   })
 
   describe('encryptData / decryptData', () => {

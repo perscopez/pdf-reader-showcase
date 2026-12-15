@@ -150,27 +150,39 @@ export async function decryptText(jsonStr: string, key: CryptoKey): Promise<stri
   return uint8ToString(bytes)
 }
 
+// Wrapped keys are stored as "v2:<ivHex>:<wrappedHex>". Every wrap uses a fresh
+// random 12-byte IV: the same wrapping key (e.g. the vault key) wraps many file
+// keys, and reusing an AES-GCM IV under one key breaks confidentiality and
+// authenticity. Values without the prefix are legacy (all-zero IV) and remain
+// readable so existing vaults keep working.
+const WRAPPED_KEY_V2_PREFIX = 'v2:'
+
 // Wrap (encrypt) a CryptoKey using another CryptoKey
 export async function wrapKey(keyToWrap: CryptoKey, wrappingKey: CryptoKey): Promise<string> {
   const subtle = getSubtle()
-  const wrapped = await subtle.wrapKey(
-    'raw',
-    keyToWrap,
-    wrappingKey,
-    { name: 'AES-GCM', iv: new Uint8Array(12) } // Wrap key can use 0 IV or standard wrapping algorithm
-  )
-  return bufferToHex(wrapped)
+  const iv = new Uint8Array(12) as unknown as Uint8Array<ArrayBuffer>
+  globalThis.crypto.getRandomValues(iv)
+  const wrapped = await subtle.wrapKey('raw', keyToWrap, wrappingKey, { name: 'AES-GCM', iv })
+  return `${WRAPPED_KEY_V2_PREFIX}${bufferToHex(iv.buffer)}:${bufferToHex(wrapped)}`
 }
 
 // Unwrap (decrypt) a CryptoKey using another CryptoKey
-export async function unwrapKey(wrappedKeyHex: string, unwrappingKey: CryptoKey): Promise<CryptoKey> {
+export async function unwrapKey(wrappedKeyValue: string, unwrappingKey: CryptoKey): Promise<CryptoKey> {
   const subtle = getSubtle()
-  const wrappedBuffer = hexToBuffer(wrappedKeyHex)
+  let iv: Uint8Array<ArrayBuffer> = new Uint8Array(12) // legacy format: all-zero IV
+  let wrappedHex = wrappedKeyValue
+  if (wrappedKeyValue.startsWith(WRAPPED_KEY_V2_PREFIX)) {
+    const [ivHex, dataHex] = wrappedKeyValue.slice(WRAPPED_KEY_V2_PREFIX.length).split(':')
+    if (!ivHex || !dataHex || ivHex.length !== 24) throw new Error('Invalid wrapped key format')
+    iv = new Uint8Array(hexToBuffer(ivHex))
+    wrappedHex = dataHex
+  }
+  const wrappedBuffer = hexToBuffer(wrappedHex)
   return subtle.unwrapKey(
     'raw',
     wrappedBuffer,
     unwrappingKey,
-    { name: 'AES-GCM', iv: new Uint8Array(12) },
+    { name: 'AES-GCM', iv },
     { name: 'AES-GCM', length: 256 },
     true,
     ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey']
